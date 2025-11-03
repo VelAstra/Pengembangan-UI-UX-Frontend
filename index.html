@@ -1,42 +1,52 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <title>Web Components Counter</title>
+class CombinedCounter extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: 'open' });
+    const title = this.getAttribute('title') || 'Combined Counter';
+    const value = parseInt(this.getAttribute('value')) || 0;
 
-</head>
-<body style="font-family:sans-serif; display:flex; flex-direction:column; align-items:center; gap:10px; margin-top:30px;">
-  <h2>Hands-On Web Components</h2>
- <identitas-saya nama="Rayhan Haldi Hermawan" nim="24/545406/PA/23176"></identitas-saya>
+    this.shadowRoot.innerHTML = `
+      <style>
+        .wrapper {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          border: 1px solid #000;
+          padding: 10px;
+          border-radius: 8px;
+          font-family: sans-serif;
+          width: 180px;
+          background: #f7f7f7;
+          box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+          margin: 10px auto;
+        }
 
-  <!-- Komponen 1 dan 2 -->
-  <counter-display id="display" title="Counter Display" value="5"></counter-display>
-  <counter-controls id="controls"></counter-controls>
+        counter-display {
+          display: block;
+          margin-bottom: 8px;
+        }
 
-  <script>
-    const display = document.getElementById('display');
-    const controls = document.getElementById('controls');
+        counter-controls {
+          display: block;
+        }
+      </style>
+
+      <div class="wrapper">
+        <counter-display id="display" title="${title}" value="${value}"></counter-display>
+        <counter-controls id="controls"></counter-controls>
+      </div>
+    `;
+  }
+
+  connectedCallback() {
+    const display = this.shadowRoot.getElementById('display');
+    const controls = this.shadowRoot.getElementById('controls');
+
     controls.addEventListener('count-change', e => {
       display.count += e.detail.delta;
     });
-  </script>
+  }
+}
 
-  <!-- Komponen gabungan -->
-  
-
-  <combined-counter title="Combined Counter" value="99"></combined-counter>
-
-  <!-- Varian B -->
-  <counter-display-b id="displayB" title="Varian B Counter" value="10"></counter-display-b>
-<counter-controls-b target="displayB"></counter-controls-b>
-
-
-    <script src="counter-display.js"></script>
-  <script src="counter-controls.js"></script>
-  <script src="combined-counter.js"></script>
-  <script src="counter-display-b.js"></script>
-  <script src="counter-controls-b.js"></script>
-  
-  <script src="identitas.js"></script>
-</body>
-</html>
+customElements.define('combined-counter', CombinedCounter);
